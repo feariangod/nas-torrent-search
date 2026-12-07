@@ -5,7 +5,7 @@ version: "1.3.0-rc.1"
 ---
 # NAS 检索、取回与交付
 
-首次使用：定位本 skill 实际目录，不假定当前目录。读 README.md。用 `python3 scripts/quickstart.py` 做离线验收。把可用模块、缺的配置和下一项只读自检告诉用户，不索取账号秘密。
+首次使用：定位本 skill 实际目录，不假定当前目录。读 README.md；用户询问需要安装什么、工具缺失或要配置新机器时，先读 references/dependencies.md，按所选功能列依赖。用 `python3 scripts/quickstart.py` 做离线验收。把可用模块、缺的配置和下一项只读自检告诉用户，不索取账号秘密。
 
 | 用户想做什么 | 操作手册 / 入口 |
 |---|---|

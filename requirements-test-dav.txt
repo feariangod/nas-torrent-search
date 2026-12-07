@@ -1,0 +1,2 @@
+# Optional only: authenticated loopback WebDAV integration test.
+WsgiDAV==4.3.3

@@ -4,7 +4,9 @@
 
 ## 第一次使用：不用 NAS，也不用填密码
 
-在 Linux、macOS 或 WSL 的终端准备 Git 和 Python 3.11+，从**本版本**仓库根目录运行：
+**最低要求：Python 3.11+，不需要任何第三方 Python 包。** 从 ZIP 解压后跑离线演练不需要 Git、Docker、NAS 或网盘账号。下载器、DAV、FFmpeg、验签及测试各自需要什么，见 **[按功能查看依赖、安装位置与自检命令](references/dependencies.md)**。
+
+在 Linux、macOS 或 WSL 上，从**本版本**仓库根目录运行：
 
 ```sh
 python3 --version
