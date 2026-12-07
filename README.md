@@ -1,53 +1,42 @@
-# nas-torrent-search
+# NAS Torrent Search · Hermes 公开工作流
 
-查找有权获取的公开 Linux 发行镜像，核验其种子元数据，并用发行方签名清单验收已下载内容。这是 1.2.2 的脱敏验证子集。
+让 Hermes 从你有权访问的来源选资源，经自己的下载器或网盘取回文件，落到自己的 NAS，并说明哪些内容**真的验过**。它不提供账号、私有索引或现成媒体库。
 
-## 能力边界
+## 第一次使用：不用 NAS，也不用填密码
 
-- 只处理有权获取的内容，例如发行方官方公开的 Linux 安装镜像。
-- 本副本保留原版离线核验器的解析逻辑；无需 NAS、网盘或媒体库，也不包含原版全部集成。
-- 不复制登录态，不启用远程管理，不修改路由或端口。
-- 未授权的私有索引、存储和发布流程不在此副本内。
-- 经官方 HTTPS（web seed）获取并完成签名校验，不等于 P2P 下载或做种已经验证。
+在 Linux、macOS 或 WSL 的终端准备 Git 和 Python 3.11+，从**本版本**仓库根目录运行：
 
-## 快速开始
-
-只需 Python 3 标准库。在副本根目录运行：
-
-```bash
-python3 scripts/torrent_verify_local.py fixtures/sample.torrent --expect 99d459c13136aaa51e1a8f4768fd77b48c14ab92
+```sh
+python3 --version
+python3 scripts/quickstart.py
 ```
 
-预期：`sample.txt`、32 字节、单文件、`MATCH`，退出码 0。再把 `--expect` 改成 40 个零跑一次，应当拒绝匹配（`MISMATCH`，退出码 2）。
+成功时依次看到 `MATCH / MISMATCH` 和 `planned → landed_verified → already_verified`。这不是打印示例：它用随包种子做正反例，把 32 字节的文件复制到临时目录，核算目标 SHA-256，再试一次确认不会重复写。它不连接任何服务。
 
-离线通过只证明核验器工作，不能写成已经下载或传输成功。不要把该样件加入下载队列。
+**装进 Hermes**：把整个项目目录（不是单独一个 `SKILL.md`）放进当前配置档的 `skills/media/nas-torrent-search/`。例如在已验证的工作副本根目录，用下面的命令复制受版本管理的内容；已有同名 skill 时命令会停下，不覆盖你的版本：
 
-联网验收步骤见 [references/linux-validation.md](references/linux-validation.md)。2026-12-03 已在云端用官方 Debian 13.8.0 amd64 netinst、经官方 HTTPS 获取 ISO，并完成发行方 SHA-512 签名校验；当时没有使用 BT 对等节点。
+```sh
+( set -eu; dest="${HERMES_HOME:-$HOME/.hermes}/skills/media/nas-torrent-search"; mkdir -p "$(dirname "$dest")"; mkdir "$dest"; git archive --format=tar HEAD -o "$dest/.install.tar"; tar -xf "$dest/.install.tar" -C "$dest"; rm "$dest/.install.tar" )
+hermes skills list
+```
 
-## 怎么用
+如果从发布 ZIP 安装，先解压，手动把包含 `SKILL.md` 的那一层复制到上述**空目录**。在使用这个配置档的 Hermes 新会话里输入 `/skill nas-torrent-search`，然后说：**「先跑离线演练，再告诉我接入自己的来源和 NAS 缺哪些配置；不要添加下载。」** 用容器或 SSH 后端时，请在实际执行脚本的环境验证路径和依赖。
 
-1. 先按上面的命令跑通离线样件，核对名称、字节数和 info-hash。
-2. 只在发行方官方索引按发行版、架构和镜像类型检索。记下来源和唯一匹配的文件名；不确定时停止，不从第三方索引猜哈希。
-3. 解析官方种子，并把「找到候选」「解析了元数据」「下载完成并通过发行方签名清单核验」分开记录。只有第三项算端到端通过。
+## 把演示换成你的环境
 
-给 Agent 用的短流程见 [SKILL.md](SKILL.md)。
+不要求把所有服务装一遍。**有种子**走下载器；**文件已经在自己的网盘**走 DAV；**文件已经在本地**直接看第 3 步。
 
-## 核验和取舍口径
+| 步骤 | 入口 | 做完的判断标准 |
+|---|---|---|
+| 1. 添加授权来源、搜索、核对版本；需要时交给 qBittorrent | [来源与下载器配置](references/sources-download.md) | 选中的是正确的文件；有任务状态，不把提交任务当完成 |
+| 2. 配置 OpenList、挂上自己的网盘、开只读 DAV、复制到 NAS | [OpenList 与 WebDAV](references/openlist-dav.md) | 测试用户能列出指定目录、取得测试文件；目标端实际读回 |
+| 3. 本地文件查重、校验和归档 | `python3 scripts/library_file.py --help`；[目录与权限](references/environment.md) | 目标相同则跳过，不同则不覆盖；不自动放宽整库权限 |
+| 4. 检查剧集、音轨、字幕、版本与交付状态 | [媒体验收与报告](references/media-delivery.md) | 逐项区分文件证据、人工试播与未验证项 |
+| 5. 接媒体库、电视端、通知或订阅 | [环境与最后一公里](references/environment.md) | 扫库可见、目标播放器读得出、通知投递分别确认 |
+| 官方 Linux 镜像实例 | [签名清单验收](references/linux-validation.md) | 验证清单签名及镜像摘要；不把 HTTPS 下载报作 P2P |
 
-把下面几层分开写，不要把前面一步的成功写成后面一步已经完成：
+[本地包与 GitHub 的能力差异、打包与验收标准](references/parity.md)。
 
-| 说到哪一步 | 只表示 |
-| --- | --- |
-| 找到 | 官方索引里有一个候选，已记下来源和文件名 |
-| 元数据核过 | 种子解析出的名称、字节数、info-hash 与来源一致。哈希对上只证明元数据身份，不证明有活跃来源，也不证明已经下完 |
-| 源可取 | 有当前可用来源的证据，例如官方 HTTPS 地址仍可取。来源不明或做种情况未知的，不要排在已验证可取的前面 |
-| 已落盘并核验 | 实际文件的名称、数量、字节与清单一致，并通过发行方签名清单核验。访问成功或客户端显示完成，都不等于发行方验证通过 |
-| 库中或实际可用 | 另做可见性和可读检查；没测就不要写「可用」 |
+同版安装核对：在 Git 工作副本运行 `python3 scripts/compare_install.py /path/to/installed/nas-torrent-search --ref HEAD`。退出 0 表示跟指定提交的文件内容、路径和 Git 可执行标记一致；1 会列出缺失、不同和多余项。忽略根目录 `.git` 和 Python 字节码缓存目录，不读取额外文件的内容。此检查不代表外部账号或服务已经联通。
 
-取舍时：
-
-- 预览或目录页上的体积、格式、文件名，必须和最终叶子文件一致。对不上就淘汰该候选，理由是不是同一个文件，而不是某种格式一定不好。
-- 分卷要按编号和字节逐个核对。缺卷就不能称为完整；标题或页面写「全」不能覆盖文件树证据。
-- 「界面语言」不等于配音。没有语音包或音轨证据，就标未核实，不要写成已经有配音。
-- 哈希从工具结果生成，不要手抄。种子 info-hash 不是镜像内容的哈希；内容以发行方签名清单为准。
-- 给结论时写清：首选或淘汰、依据、尚未验证的部分、下一步。
+每条链路单独自检，某个账号失效不会阻止其他模块使用。所有示例从项目根目录运行。真实凭据留在用户机器上，不要贴进聊天、提交到 Git 或附到问题报告。开发验证：`python3 -m unittest discover -s tests -v`。

@@ -1,0 +1,19 @@
+{
+  "sources": {
+    "local": {
+      "type": "catalog",
+      "authorized": true,
+      "items": [
+        {
+          "title": "Ubuntu 24.04.4 live-server amd64 (local catalog snapshot)",
+          "torrent_url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.4-live-server-amd64.iso.torrent"
+        }
+      ]
+    },
+    "ubuntu": {
+      "type": "html",
+      "authorized": true,
+      "url": "https://releases.ubuntu.com/24.04/"
+    }
+  }
+}
